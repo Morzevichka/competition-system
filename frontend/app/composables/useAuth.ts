@@ -1,6 +1,6 @@
 import { useAuthStore } from "~/store/auth";
 import { useAuthApi } from "./api/client/useAuthApi";
-import type { User } from '~/types/user';
+import type { User } from '~/features/users/user';
 import type { Login, Register } from "~/types/auth";
 
 export const useAuth = () => {

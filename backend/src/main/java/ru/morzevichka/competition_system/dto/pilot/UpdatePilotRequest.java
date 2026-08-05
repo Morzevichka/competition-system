@@ -11,9 +11,6 @@ import ru.morzevichka.competition_system.util.validation.ValidationPatterns;
 import java.util.UUID;
 
 public record UpdatePilotRequest(
-        @NotNull
-        UUID id,
-
         @Login
         String nickname,
 

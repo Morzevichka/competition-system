@@ -1,6 +1,6 @@
 import type { Login, Register } from "~/types/auth";
 import { useHttpClient } from "./useHttpClient";
-import type { User } from "~/types/user";
+import type { User } from "~/features/users/user";
 
 export const useAuthApi = () => {
     const client = useHttpClient();

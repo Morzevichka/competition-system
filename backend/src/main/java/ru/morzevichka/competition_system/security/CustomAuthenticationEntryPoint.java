@@ -1,22 +1,18 @@
 package ru.morzevichka.competition_system.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.jsonwebtoken.JwtException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
-import ru.morzevichka.competition_system.exception.error.ErrorResponse;
+import ru.morzevichka.competition_system.exception.ErrorResponse;
 
 import java.io.IOException;
-import java.nio.file.AccessDeniedException;
-import java.time.LocalDateTime;
 
 @Slf4j
 @Component

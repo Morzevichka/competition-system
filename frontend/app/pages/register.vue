@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import SubmitButton from '~/components/ui/button/SubmitButton.vue';
+import FormInput from '~/components/ui/form/FormInput.vue';
 import { useAuth } from '~/composables/useAuth';
 import { useErrorHandler } from "~/composables/useErrorHandler";
 
@@ -73,161 +75,60 @@ const handleRegister = async () => {
                         {{ error }}
                     </div>
 
-                    <form class="space-y-3" @submit.prevent="handleRegister">
+                    <form class="flex flex-col gap-4" @submit.prevent="handleRegister">
 
-                        <div class="space-y-2">
-                            <label class="text-sm text-on-surface-variant">Почта</label>
+                        <FormInput 
+                            v-model="form.email" 
+                            label="Почта"
+                            icon="material-symbols:mail"
+                            id="email"
+                            name="email"
+                            type="email"
+                            placeholder="test@test.com"
+                        />
 
-                            <div class="relative group">
-                                <Icon name="material-symbols:mail"
-                                    class="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-primary-container transition-colors" />
+                        <FormInput
+                            v-model="form.login"
+                            label="Логин"
+                            icon="material-symbols:person"
+                            id="login"
+                            name="login"
+                            placeholder="nickname"
+                        />
 
-                                <input
-                                    v-model="form.email"
-                                    id="email"
-                                    name="email"
-                                    type="email"
-                                    placeholder="name@mail.com"
-                                    class="w-full rounded-lg bg-surface-container border border-outline-variant/40
-                                    text-on-surface placeholder:text-on-surface-variant/50
-                                    py-3 pl-10 pr-4
-                                    focus:outline-none focus:ring-1 focus:ring-primary-container focus:border-primary-container"
-                                />
-                            </div>
-                        </div>
+                        <FormInput
+                            v-model="form.firstName"
+                            label="Имя"
+                            icon="material-symbols:badge"
+                            id="fname"
+                            name="fname"
+                            placeholder="Иван"
+                        />
 
-                        <div class="space-y-2">
-                            <label class="text-sm text-on-surface-variant">Логин</label>
+                        <FormInput
+                            v-model="form.lastName"
+                            label="Фамилия"
+                            icon="material-symbols:badge-outline"
+                            id="lname"
+                            name="lname"
+                            placeholder="Иванов"
+                        />
 
-                            <div class="relative group">
-                                <Icon name="material-symbols:person"
-                                    class="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-primary-container transition-colors" />
-
-                                <input
-                                    v-model="form.login"
-                                    id="login"
-                                    name="login"
-                                    type="text"
-                                    placeholder="nickname"
-                                    class="w-full rounded-lg bg-surface-container border border-outline-variant/40
-                                    text-on-surface-variant placeholder:text-on-surface-variant/50
-                                    py-3 pl-10 pr-4
-                                    focus:outline-none focus:ring-1 focus:ring-primary-container focus:border-primary-container"
-                                />
-                            </div>
-                        </div>
-
-                        <div class="space-y-2">
-                            <label class="text-sm text-on-surface-variant">Имя</label>
-
-                            <div class="relative group">
-                                <Icon name="material-symbols:badge"
-                                    class="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-primary-container transition-colors" />
-
-                                <input
-                                    v-model="form.firstName"
-                                    id="fname"
-                                    name="fname"
-                                    type="text"
-                                    placeholder="Иван"
-                                    class="w-full rounded-lg bg-surface-container border border-outline-variant/40
-                                    text-on-surface-variant placeholder:text-on-surface-variant/50
-                                    py-3 pl-10 pr-4
-                                    focus:outline-none focus:ring-1 focus:ring-primary-container focus:border-primary-container"
-                                />
-                            </div>
-                        </div>
-
-                        <div class="space-y-2">
-                            <label class="text-sm text-on-surface-variant">Фамилия</label>
-
-                            <div class="relative group">
-                                <Icon name="material-symbols:badge-outline"
-                                    class="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-primary-container transition-colors" />
-
-                                <input
-                                    v-model="form.lastName"
-                                    id="lname"
-                                    name="lname"
-                                    type="text"
-                                    placeholder="Иванов"
-                                    class="w-full rounded-lg bg-surface-container border border-outline-variant/40
-                                    text-on-surface-variant placeholder:text-on-surface-variant/50
-                                    py-3 pl-10 pr-4
-                                    focus:outline-none focus:ring-1 focus:ring-primary-container focus:border-primary-container"
-                                />
-                            </div>
-                        </div>
-
-                        <div class="space-y-2">
-                            <label class="text-sm text-on-surface-variant">Пароль</label>
-
-                            <div class="relative group">
-                                <Icon name="material-symbols:lock"
-                                    class="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-primary-container transition-colors" />
-
-                                <input
-                                    v-model="form.password"
-                                    :type="showPassword ? 'text' : 'password'"
-                                    placeholder="••••••••"
-                                    class="w-full rounded-lg bg-surface-container border border-outline-variant/40
-                                    text-on-surface-variant placeholder:text-on-surface-variant/50
-                                    py-3 pl-10 pr-10
-                                    focus:outline-none focus:ring-1 focus:ring-primary-container focus:border-primary-container"
-                                />
-
-                                <button
-                                    type="button"
-                                    @click="showPassword = !showPassword"
-                                    class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center text-on-surface-variant hover:text-primary-container"
-                                >
-                                    <Icon :name="showPassword
-                                        ? 'material-symbols:visibility-off'
-                                        : 'material-symbols:visibility'" />
+                        <FormInput v-model="form.password" label="Пароль" :type="showPassword ? 'text' : 'password'"
+                            placeholder="••••••••" icon="material-symbols:lock">
+                            <template #extra>
+                                <button type="button" @click="showPassword = !showPassword"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center text-on-surface-variant hover:text-primary-container transition-colors">
+                                    <Icon
+                                        :name="showPassword ? 'material-symbols:visibility-off' : 'material-symbols:visibility'" />
                                 </button>
-                            </div>
-                        </div>
-
-                        <div class="space-y-2">
-                            <label class="text-sm text-on-surface-variant">Повтор пароля</label>
-
-                            <div class="relative group">
-                                <Icon name="material-symbols:lock"
-                                    class="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-primary-container transition-colors" />
-
-                                <input
-                                    v-model="form.repeatPassword"
-                                    :type="showPassword ? 'text' : 'password'"
-                                    placeholder="••••••••"
-                                    class="w-full rounded-lg bg-surface-container border border-outline-variant/40
-                                    text-on-surface-variant placeholder:text-on-surface-variant/50
-                                    py-3 pl-10 pr-10
-                                    focus:outline-none focus:ring-1 focus:ring-primary-container focus:border-primary-container"
-                                />
-                            </div>
-                        </div>
-
-                        <button
-                            type="submit"
-                            :disabled="loading"
-                            class="w-full py-3 rounded-lg
-                                bg-primary-container text-on-primary font-medium
-                                hover:bg-primary-hover-container hover:text-on-primary transition-colors
-                                disabled:opacity-40 disabled:cursor-not-allowed"
-                        >
-                            <span v-if="!loading">Регистрация</span>
-
-                            <span v-else class="flex justify-center items-center gap-2">
-                                <svg class="w-5 h-5 animate-spin" viewBox="0 0 24 24">
-                                    <circle cx="12" cy="12" r="10" fill="none"
-                                        stroke="currentColor" stroke-width="4" opacity="0.25" />
-                                    <path d="M4 12a8 8 0 018-8"
-                                        fill="none" stroke="currentColor" stroke-width="4" />
-                                </svg>
-                                Регистрация
-                            </span>
-                        </button>
-
+                            </template>
+                        </FormInput>
+                        
+                        <FormInput v-model="form.repeatPassword" label="Повтор Пароля" type="password"
+                            placeholder="••••••••" icon="material-symbols:lock"
+                        />
+                        <SubmitButton label="Регистрация" :loading="loading" />
                     </form>
                 </div>
             </div>

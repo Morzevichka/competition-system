@@ -4,7 +4,7 @@ public final class ValidationPatterns {
 
     private ValidationPatterns() {}
 
-    public static final String LOGIN_PATTERN = "^[A-Za-z][A-Za-z0-9._-]*[A-Za-z0-9]$";
+    public static final String LOGIN_PATTERN = "^[A-Za-z0-9._-]*[A-Za-z0-9]$";
 
     public static final String PASSWORD_PATTERN = "^[A-Za-z0-9!@#$%&_\\-]+$";
 

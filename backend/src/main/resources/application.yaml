@@ -14,6 +14,10 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: false
 
   threads:
     virtual:
@@ -30,10 +34,10 @@ application:
   security:
     jwt:
       secret-key: ${JWT_SECRET_KEY}
-      access-expiration: 60000
+      access-expiration: 604800000
       refresh-expiration: 604800000
 
 logging:
   level:
-    org.springframework.security: TRACE
-    org.springframework.web: TRACE
+#    org.springframework.security: TRACE
+    org.springframework.web: DEBUG

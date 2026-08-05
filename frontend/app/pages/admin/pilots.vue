@@ -1,18 +1,37 @@
 <script setup lang="ts">
-import { onClickOutside } from '@vueuse/core'
-import ActivePilot from '~/components/admin/pilots/ActivePilot.vue'
-import PilotTable from '~/components/admin/pilots/PilotTable.vue'
-import { usePilotApi } from '~/composables/api/usePilotApi'
-import type { Pilot } from '~/types/pilot';
-import { useErrorHandler } from '~/composables/useErrorHandler';
+import ActivePilot from '~/features/pilots/components/ActivePilot.vue';
+import TableDetailLayout from '~/components/layout/TableDetailLayout.vue';
+import CreatePilotModal from '~/features/pilots/components/CreatePilotModal.vue';
+import Table from '~/components/table/Table.vue';
+import TableRow from '~/components/table/components/TableRow.vue';
+import RefreshButton from '~/components/table/toolbar/RefreshButton.vue';
+import SearchField from '~/components/table/toolbar/SearchField.vue';
+import AddButton from '~/components/table/toolbar/AddButton.vue';
 
+import { usePilotApi } from '~/features/pilots/usePilotApi';
+import type { Pilot } from '~/features/pilots/pilot';
+import { useErrorHandler } from '~/composables/useErrorHandler';
+import type { Page, PageInfo } from '~/types/page';
+import StartColumn from '~/components/table/components/StartColumn.vue';
+import Column from '~/components/table/components/Column.vue';
+import EndColumn from '~/components/table/components/EndColumn.vue';
+import TgField from '~/components/ui/field/TgField.vue';
 
 definePageMeta({
     middleware: ['admin-only']
 });
 
+const useDisplay = useDisplayUtils();
+const modal = useModal();
 const pilotApi = usePilotApi();
 const errorHandler = useErrorHandler();
+
+const pageInfo = reactive<PageInfo>({
+    total: 0,
+    page: 1,
+    size: 20,
+    total_pages: 0,
+});
 
 const selectedPilot = ref<Pilot | null>(null);
 
@@ -20,41 +39,32 @@ const clearSelectedPilot = () => {
     selectedPilot.value = null;
 }
 
-const contentRef = ref<HTMLElement | null>(null);
-
-onClickOutside(contentRef, () => {
-    selectedPilot.value = null
-});
-
+const search = ref<string>('');
 const error = ref<string>('');
-
 const pilots = ref<Pilot[]>([]);
-
-const page = ref(1);
-const size = ref(20);
-
-const total = ref(0);
-const totalPages = ref(0);
 
 const fetchPilots = async () => {
     error.value = '';
 
     try {
-        const res = await pilotApi.get(page.value - 1);
+        const res = await pilotApi.get(pageInfo.page - 1, search.value);
 
-        pilots.value = res.items;
-        total.value = res.total;
-        totalPages.value = res.total_pages;
-        size.value = res.size;
+        const { items, ...pageInfoData } = res;
 
-        selectedPilot.value = null;
+        pilots.value = items;
+        pageInfo.size = pageInfoData.size;
+        pageInfo.total = pageInfoData.total;
+        pageInfo.total_pages = pageInfoData.total_pages;
+
+        clearSelectedPilot();
     } catch (e: any) {
         error.value = errorHandler.handle(e);
         throw e;
     }
 };
+
 const changePage = async (newPage: number) => {
-    page.value = newPage;
+    pageInfo.page = newPage;
     await fetchPilots();
 };
 
@@ -64,21 +74,46 @@ onMounted(async () => {
 </script>
 
 <template>
-    <section class="p-4 sm:p-8 w-full flex justify-center">
-        <div class="w-full">
-            <div ref="contentRef" class="flex flex-col lg:flex-row gap-6">
-                <div class="flex-1">
-                    <PilotTable :pilots="pilots" :page="page" :total="total" :total-pages="totalPages" :size="size"
-                        @page-change="changePage" @refresh="fetchPilots" @selected="selectedPilot = $event" />
-                </div>
-
-                <div class="overflow-hidden transition-all duration-300 ease-out" :class="selectedPilot
-                    ? 'opacity-100 w-full lg:w-[clamp(360px,40vw,600px)]'
-                    : 'opacity-0 w-0'
-                    ">
-                    <ActivePilot v-if="selectedPilot" :pilot="selectedPilot" @close="clearSelectedPilot" @refresh="fetchPilots" />
-                </div>
-            </div>
-        </div>
-    </section>
+    <TableDetailLayout v-model="selectedPilot" class="p-4 md:p-8">
+        <template #table>
+            <Table 
+                title="Пилоты" 
+                item-plural="пилотов" 
+                :columns="['ID', 'Ник', 'Фамилия Имя', 'Telegram']"
+                :page-info="pageInfo" 
+                @page-change="changePage"
+            >
+                <template #toolbar>
+                    <AddButton title="Создать пилота" @click="modal.open()" />
+                    <SearchField v-model="search" @search="fetchPilots" />
+                    <RefreshButton @refresh="fetchPilots" />
+                </template>
+                <template #rows>
+                    <TableRow v-for="pilot in pilots" :key="pilot.id" @click="selectedPilot = pilot">
+                        <StartColumn>
+                            {{ useDisplay.formatId(pilot.id) }}
+                        </StartColumn>
+                        <Column>
+                            {{ pilot.nickname }}
+                        </Column>
+                        <Column>
+                            {{ useDisplay.formatNames(pilot.first_name, pilot.last_name) }}
+                        </Column>
+                        <EndColumn>
+                            <TgField :value="pilot.tg_username" />
+                        </EndColumn>
+                    </TableRow>
+                </template>
+            </Table>
+        </template>
+        <template #active>
+            <ActivePilot 
+                v-if="selectedPilot" 
+                :pilot="selectedPilot" 
+                @close="clearSelectedPilot"
+                @refresh="fetchPilots" 
+            />
+        </template>
+    </TableDetailLayout>
+    <CreatePilotModal v-if="modal.isOpen" @refresh="fetchPilots" />
 </template>

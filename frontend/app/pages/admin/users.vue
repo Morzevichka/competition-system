@@ -1,10 +1,21 @@
 <script setup lang="ts">
-import { onClickOutside } from '@vueuse/core';
+import TableDetailLayout from '~/components/layout/TableDetailLayout.vue';
+import CreateUserModal from '~/features/users/components/CreateUserModal.vue';
+import ActiveUser from '~/features/users/components/ActiveUser.vue';
+import Table from '~/components/table/Table.vue';
+import SearchField from '~/components/table/toolbar/SearchField.vue';
+import RefreshButton from '~/components/table/toolbar/RefreshButton.vue';
+import AddButton from '~/components/table/toolbar/AddButton.vue';
+import TableRow from '~/components/table/components/TableRow.vue';
+
 import { useErrorHandler } from '~/composables/useErrorHandler';
-import { useUserApi } from '~/composables/api/useUserApi';
-import type { User } from '~/types/user';
-import UserTable from '~/components/admin/users/UserTable.vue';
-import ActiveUser from '~/components/admin/users/ActiveUser.vue';
+import { useUserApi } from '~/features/users/useUserApi';
+import type { User } from '~/features/users/user';
+import type { PageInfo } from '~/types/page';
+import { Static } from 'vue';
+import StartColumn from '~/components/table/components/StartColumn.vue';
+import Column from '~/components/table/components/Column.vue';
+import EndColumn from '~/components/table/components/EndColumn.vue';
 
 
 definePageMeta({
@@ -13,48 +24,47 @@ definePageMeta({
 
 const userApi = useUserApi();
 const errorHandler = useErrorHandler();
+const useDisplay = useDisplayUtils();
+const modal = useModal();
+
+const pageInfo = reactive<PageInfo>({
+    total: 0,
+    page: 1,
+    size: 20,
+    total_pages: 0,
+});
 
 const selectedUser = ref<User | null>(null);
 
-const clearSelectedPilot = () => {
+const clearSelectedUser = () => {
     selectedUser.value = null;
 }
 
-const contentRef = ref<HTMLElement | null>(null);
-
-onClickOutside(contentRef, () => {
-    selectedUser.value = null
-});
-
+const search = ref<string>('');
 const error = ref<string>('');
-
 const users = ref<User[]>([]);
-
-const page = ref(1);
-const size = ref(20);
-
-const total = ref(0);
-const totalPages = ref(0);
 
 const fetchUsers = async () => {
     error.value = '';
 
     try {
-        const res = await userApi.get(page.value - 1);
+        const res = await userApi.get(pageInfo.page - 1, search.value);
+
+        const { items, ...pageInfoData } = res;
 
         users.value = res.items;
-        total.value = res.total;
-        totalPages.value = res.total_pages;
-        size.value = res.size;
+        pageInfo.size = pageInfoData.size;
+        pageInfo.total = pageInfoData.total;
+        pageInfo.total_pages = pageInfoData.total_pages;
 
-        selectedUser.value = null;
+        clearSelectedUser();
     } catch (e: any) {
         error.value = errorHandler.handle(e);
         throw e;
     }
 };
 const changePage = async (newPage: number) => {
-    page.value = newPage;
+    pageInfo.page = newPage;
     await fetchUsers();
 };
 
@@ -64,21 +74,48 @@ onMounted(async () => {
 </script>
 
 <template>
-    <section class="p-4 sm:p-8 w-full flex justify-center">
-        <div class="w-full">
-            <div ref="contentRef" class="flex flex-col lg:flex-row gap-6">
-                <div class="flex-1">
-                    <UserTable :users="users" :page="page" :total="total" :total-pages="totalPages" :size="size"
-                        @page-change="changePage" @refresh="fetchUsers" @selected="selectedUser = $event" />
-                </div>
-
-                <div class="transition-all duration-300 ease-out" :class="selectedUser
-                    ? 'opacity-100 w-full lg:w-[clamp(360px,40vw,600px)]'
-                    : 'opacity-0 w-0'
-                    ">
-                    <ActiveUser v-if="selectedUser" :user="selectedUser" @close="clearSelectedPilot" @refresh="fetchUsers" />
-                </div>
-            </div>
-        </div>
-    </section>
+    <TableDetailLayout v-model="selectedUser" class="p-4 md:p-8">
+        <template #table>
+            <Table 
+                title="Пользователи"
+                item-plural="пользователей"
+                :columns="['ID', 'Email', 'Логин', 'Фамилия Имя', 'Роль']"
+                :page-info="pageInfo" 
+                @page-change="changePage"    
+            >
+                <template #toolbar>
+                    <AddButton title="Создать пользователя" @click="modal.open()" />
+                    <SearchField v-model="search" @search="fetchUsers" />
+                    <RefreshButton @refresh="fetchUsers" />
+                </template>
+                <template #rows>
+                    <TableRow
+                        v-for="user in users"
+                        :key="user.id"
+                        @click="selectedUser = user"
+                    >
+                        <StartColumn>
+                            {{ useDisplay.formatId(user.id) }}
+                        </StartColumn>
+                        <Column>
+                            {{ user.email }}
+                        </Column>
+                        <Column>
+                            {{ user.login }}
+                        </Column>
+                        <Column>
+                            {{ useDisplay.formatNames(user.first_name, user.last_name) }}
+                        </Column>
+                        <EndColumn>
+                            {{ user.role }}
+                        </EndColumn>
+                    </TableRow>
+                </template>
+            </Table>
+        </template>
+        <template #active>
+            <ActiveUser v-if="selectedUser" :user="selectedUser" @close="selectedUser = null" @refresh="fetchUsers" />
+        </template>
+    </TableDetailLayout>
+    <CreateUserModal v-if="modal.isOpen" @refresh="fetchUsers" />
 </template>

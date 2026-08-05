@@ -1,6 +1,6 @@
 import { appendResponseHeader } from 'h3';
 import { useAuthStore } from "~/store/auth";
-import type { User } from "~/types/user";
+import type { User } from "~/features/users/user";
 
 export default defineNuxtPlugin(async () => {
   const authStore = useAuthStore();
@@ -20,12 +20,10 @@ export default defineNuxtPlugin(async () => {
     });
 
     authStore.setUser(user);
-    return ;
   } catch (error: any) {
 
     if (error?.response?.status !== 401) {
       authStore.clearAuth();
-      return ;
     }
 
     try {
@@ -55,7 +53,7 @@ export default defineNuxtPlugin(async () => {
       authStore.setUser(user);
     } catch {
       authStore.clearAuth();
-      navigateTo("/login");
+      // navigateTo("/login");
     }
   }
 })

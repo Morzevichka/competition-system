@@ -1,5 +1,6 @@
 package ru.morzevichka.competition_system.controller.api;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -12,6 +13,7 @@ import ru.morzevichka.competition_system.dto.car.UpdateCarRequest;
 import ru.morzevichka.competition_system.dto.external.PageResponse;
 import ru.morzevichka.competition_system.model.Car;
 import ru.morzevichka.competition_system.service.CarService;
+import ru.morzevichka.competition_system.service.impl.CarServiceImpl;
 
 import java.net.URI;
 import java.util.UUID;
@@ -25,15 +27,21 @@ public class CarController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<PageResponse<CarResponse>> getCars(@PageableDefault(size = 20)  Pageable pageable) {
-        PageResponse<CarResponse> response = PageResponse.fromPage(carService.findCars(pageable), CarResponse::fromEntity);
+    public ResponseEntity<PageResponse<CarResponse>> getCars(
+            @PageableDefault(size = 20) Pageable pageable,
+            @RequestParam(name = "q", required = false) String query
+    ) {
+        PageResponse<CarResponse> response = PageResponse.fromPage(
+                carService.getCars(pageable, query),
+                CarResponse::fromEntity
+        );
         return ResponseEntity.ok(response);
     }
 
     @PostMapping
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<CarResponse> createCar(@RequestBody CreateCarRequest body) {
-        Car car = carService.createCar(body);
+    public ResponseEntity<CarResponse> createCar(@RequestBody @Valid CreateCarRequest body) {
+        Car car = carService.create(body);
         return ResponseEntity
                 .created(URI.create(String.format("/api/cars/%s", car.getId())))
                 .body(CarResponse.fromEntity(car));
@@ -41,15 +49,18 @@ public class CarController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<CarResponse> updateCar(@PathVariable UUID id, @RequestBody UpdateCarRequest body) {
-        Car car = carService.updateCar(id, body);
+    public ResponseEntity<CarResponse> updateCar(
+            @PathVariable UUID id,
+            @RequestBody @Valid UpdateCarRequest body
+    ) {
+        Car car = carService.update(id, body);
         return ResponseEntity.ok(CarResponse.fromEntity(car));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<Void> deleteCar(@PathVariable UUID id) {
-        carService.deleteCar(id);
+        carService.delete(id);
         return ResponseEntity.noContent().build();
     }
 }

@@ -1,14 +1,12 @@
 package ru.morzevichka.competition_system.model;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.UUID;
 
-@Data
+@Getter
+@Setter
 @Entity
 @Builder
 @NoArgsConstructor
@@ -20,5 +18,5 @@ public class Car {
     private UUID id;
 
     @Column(nullable = false, unique = true)
-    private String title;
+    private String name;
 }

@@ -26,10 +26,11 @@ public class PilotController {
 
     @GetMapping
     public ResponseEntity<PageResponse<PilotResponse>> getPilots(
-            @PageableDefault(size = 20) Pageable pageable
+            @PageableDefault(size = 20) Pageable pageable,
+            @RequestParam(name = "q", required = false) String query
     ) {
         PageResponse<PilotResponse> response = PageResponse.fromPage(
-                pilotService.findPilots(pageable),
+                pilotService.getPilots(pageable, query),
                 PilotResponse::fromEntity
         );
         return ResponseEntity.ok(response);
@@ -40,7 +41,7 @@ public class PilotController {
     public ResponseEntity<PilotResponse> createPilot(
             @Valid @RequestBody CreatePilotRequest body
     ) {
-        Pilot pilot = pilotService.createPilot(body);
+        Pilot pilot = pilotService.create(body);
         return ResponseEntity
                 .created(URI.create(String.format("/api/pilots/%s", pilot.getId())))
                 .body(PilotResponse.fromEntity(pilot));
@@ -52,14 +53,14 @@ public class PilotController {
             @PathVariable UUID id,
             @Valid @RequestBody UpdatePilotRequest body
     ) {
-        Pilot pilot = pilotService.updatePilot(id, body);
+        Pilot pilot = pilotService.update(id, body);
         return ResponseEntity.ok(PilotResponse.fromEntity(pilot));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<Void> deletePilot(@PathVariable UUID id) {
-        pilotService.deletePilot(id);
+        pilotService.delete(id);
         return ResponseEntity.noContent().build();
     }
 }

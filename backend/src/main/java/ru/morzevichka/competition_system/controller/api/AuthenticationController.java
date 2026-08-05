@@ -44,7 +44,6 @@ public class AuthenticationController {
             HttpServletResponse response
     ) {
         AuthResult authResult = authenticationService.refresh(refreshToken);
-        System.out.println(authResult);
         authenticationService.addAuthCookie(response, authResult.accessToken(), authResult.refreshToken());
         return ResponseEntity.noContent().build();
     }

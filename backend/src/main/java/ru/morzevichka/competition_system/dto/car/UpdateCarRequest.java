@@ -4,6 +4,6 @@ import ru.morzevichka.competition_system.util.validation.LetterNumberField;
 
 public record UpdateCarRequest(
         @LetterNumberField
-        String title
+        String name
 ) {
 }
