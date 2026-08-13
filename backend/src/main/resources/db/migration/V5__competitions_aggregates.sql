@@ -39,6 +39,7 @@ CREATE TABLE competition_judges (
 CREATE TABLE competition_criteria (
     id UUID PRIMARY KEY,
     max_score INTEGER NOT NULL,
+    position INTEGER NOT NULL,
     competition_id UUID NOT NULL,
     criteria_id UUID NOT NULL,
     competition_judge_id UUID NOT NULL,

@@ -8,23 +8,31 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import ru.morzevichka.competition_system.listener.event.CompetitionCreatedEvent;
 import ru.morzevichka.competition_system.listener.event.CompetitionUpdatedEvent;
+import ru.morzevichka.competition_system.model.Qualification;
 import ru.morzevichka.competition_system.service.QualificationService;
+import ru.morzevichka.competition_system.service.QualificationStateService;
 
-import java.util.Set;
+import java.util.List;
 
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class QualificationListener {
+public class CompetitionEventListener {
 
     private final QualificationService qualificationService;
+    private final QualificationStateService qualificationStateService;
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleCompetitionCreated(CompetitionCreatedEvent event) {
         log.info("handleCompetitionCreated was called with id: {}", event.getCompetitionId());
-        qualificationService.createForCompetition(event.getCompetitionId());
+        List<Qualification> qualifications = qualificationService.createForCompetition(event.getCompetitionId());
 
+        Qualification qualification = qualifications.stream()
+                .filter(q -> q.getCompetitionParticipant().getPosition().equals(1)).findFirst()
+                .orElse(qualifications.getFirst());
+
+        qualificationStateService.create(event.getCompetitionId(), qualification);
     }
 
     @Async

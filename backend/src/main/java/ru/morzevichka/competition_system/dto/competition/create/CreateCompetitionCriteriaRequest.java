@@ -10,6 +10,9 @@ public record CreateCompetitionCriteriaRequest(
         @NotNull(message = "max_score не может быть пустым")
         Integer maxScore,
 
+        @NotNull(message = "position не может быть пустым")
+        Integer position,
+
         @JsonProperty("criteria_id")
         @NotNull(message = "criteria_id не может быть пустым")
         UUID criteriaId,

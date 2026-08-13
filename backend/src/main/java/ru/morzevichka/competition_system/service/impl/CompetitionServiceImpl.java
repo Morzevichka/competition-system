@@ -61,7 +61,7 @@ public class CompetitionServiceImpl implements CompetitionService {
 
     @Override
     public List<CompetitionCriteria> getCompetitionCriteria(UUID id) {
-        return repository.findWithCriteriaById(id)
+        return repository.findCriteriaWithCriteria(id)
                 .orElseThrow(() -> new CompetitionNotFoundException("Соревнование не найдено"))
                 .getCriteria();
     }

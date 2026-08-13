@@ -2,7 +2,7 @@ import type { Page, ListResponse } from "~/types/page";
 import { usePrivateApi } from "~/composables/api/client/usePrivateApi";
 import { usePublicApi } from "~/composables/api/client/usePublicApi"
 import type { Competition, CompetitionRequest, CompetitionDraft, CompetitionParticipant, CompetitionCriteria } from "~/features/competitions/competition";
-import type { Qualification } from "./qualification";
+import { type QualificationState, type JudgeQualification, type Qualification } from "./qualification";
 
 export const useCompetitionApi = () => {
     const usePublic = usePublicApi();
@@ -30,6 +30,8 @@ export const useCompetitionApi = () => {
         getParticipants: (id: string) => usePublic.get<ListResponse<CompetitionParticipant>>(`/api/competitions/${id}/participants`),
         getCriteria: (id: string) => usePublic.get<ListResponse<CompetitionCriteria>>(`/api/competitions/${id}/criteria`),
         getQualifications: (id: string) => usePublic.get<ListResponse<Qualification>>(`/api/competitions/${id}/qualifications`),
+        getQualificationsJudge: (id: string) => usePublic.get<ListResponse<JudgeQualification>>(`/api/competitions/${id}/qualifications/judge`),
+        getQualificationState: (id: string) => usePublic.get<QualificationState>(`/api/competitions/${id}/qualifications/state`),
 
         post: (body: CompetitionRequest) => usePrivate.post<Competition>("/api/competitions", body),
         put: (id: string, body: CompetitionDraft) => usePrivate.put<Competition>(`/api/competitions/${id}`, body),

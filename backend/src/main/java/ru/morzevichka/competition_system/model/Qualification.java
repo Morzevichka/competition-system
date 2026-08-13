@@ -32,9 +32,4 @@ public class Qualification {
         runs.add(run);
         run.setQualification(this);
     }
-
-    public void removeQualificationRun(QualificationRun run) {
-        runs.remove(run);
-        run.setQualification(null);
-    }
 }

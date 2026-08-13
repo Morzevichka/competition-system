@@ -30,8 +30,9 @@ public interface CompetitionRepository extends JpaRepository<Competition, UUID>,
 
     @Query("select c from Competition c " +
             "join fetch c.criteria cc " +
-            "join fetch cc.criteria " +
-            "where c.id = :id")
+            "join fetch cc.criteria cc1 " +
+            "where c.id = :id " +
+            "order by cc.position asc")
     Optional<Competition> findCriteriaWithCriteria(@Param("id") UUID id);
 
     @Query("select c from Competition c " +
@@ -39,15 +40,13 @@ public interface CompetitionRepository extends JpaRepository<Competition, UUID>,
             "where c.id = :id")
     Optional<Competition> findSchedule(@Param("id") UUID id);
 
-    @EntityGraph(attributePaths = {
-            "participants.pilot",
-            "participants.car"
-    })
-    @OrderBy("position ASC")
-    Optional<Competition> findWithParticipantById(UUID id);
-
-    @EntityGraph(attributePaths = {"criteria.criteria"})
-    Optional<Competition> findWithCriteriaById(UUID id);
+    @Query("select c from Competition c " +
+            "join fetch c.participants cp " +
+            "join fetch cp.pilot cpp " +
+            "join fetch cp.car cpc " +
+            "where c.id = :id " +
+            "order by cp.position asc")
+    Optional<Competition> findWithParticipantById(@Param("id") UUID id);
 
     boolean existsByName(String name);
 

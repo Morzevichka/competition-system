@@ -25,7 +25,7 @@ const openCalendar = () => {
             </label>
 
             <div class="relative w-full cursor-pointer group" @click="openCalendar">
-                <input v-model="model.date" type="date" class="w-full rounded-lg bg-surface-container border border-outline-variant/40
+                <input ref="dateInput" v-model="model.date" type="date" class="w-full rounded-lg bg-surface-container border border-outline-variant/40
                     text-on-surface
                     py-3 pl-4 pr-10
                     focus:outline-none focus:ring-1 focus:ring-primary-container focus:border-primary-container

@@ -2,6 +2,14 @@
 import type { Config } from 'tailwindcss';
 
 export default <Partial<Config>>{
+  content: [
+    './app/features/**/*.{vue,js,ts}',
+    './app/components/**/*.{vue,js,ts}',
+    './app/layouts/**/*.{vue,js,ts}',
+    './app/pages/**/*.{vue,js,ts}',
+    './app/app.vue',
+    './app/composables/**/*.{vue,js,ts}',
+  ],
   theme: {
     extend: {
       colors: {
@@ -13,7 +21,7 @@ export default <Partial<Config>>{
         'surface-container': '#1f1e2b',
         'surface-container-high': '#292936',
         'surface-container-highest': '#343341',
-        
+
         'on-surface': '#e3e0f3',
         'on-surface-variant': '#b9cacb',
 
@@ -28,7 +36,7 @@ export default <Partial<Config>>{
         // disable opacity 0.4
 
         'primary': '#e5fdff',
-        
+
         'primary-container': '#33eeff',
         'primary-hover-container': '#66f2ff',
         'primary-active-container': '#99f7ff',

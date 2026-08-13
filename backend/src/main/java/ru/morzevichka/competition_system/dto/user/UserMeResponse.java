@@ -5,8 +5,11 @@ import lombok.Builder;
 import ru.morzevichka.competition_system.model.User;
 import ru.morzevichka.competition_system.model.UserRole;
 
+import java.util.UUID;
+
 @Builder
 public record UserMeResponse(
+        UUID id,
         String email,
         String login,
         @JsonProperty("first_name")
@@ -17,6 +20,7 @@ public record UserMeResponse(
 ) {
     public static UserMeResponse fromEntity(User user) {
         return UserMeResponse.builder()
+                .id(user.getId())
                 .email(user.getEmail())
                 .login(user.getLogin())
                 .firstName(user.getFirstName())

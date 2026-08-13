@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '~/store/auth';
+import { onClickOutside } from '@vueuse/core'
 
 const authStore = useAuthStore();
 
@@ -22,7 +23,13 @@ const isExpanded = computed(() => {
     return props.open || isHovered.value;
 })
 
-const isCompetition = computed(() => !!route.params.id);
+const isCompetition = computed(() => !!competitionId.value);
+
+const contentRef = ref<HTMLElement | null>(null)
+
+onClickOutside(contentRef, () => {
+    emit('close');
+});
 </script>
 
 <template>
@@ -31,10 +38,10 @@ const isCompetition = computed(() => !!route.params.id);
          transition-all duration-300 ease-in-out z-40 overflow-hidden flex flex-col" :class="[
             isExpanded ? 'sm:w-52' : 'sm:w-12',
             open
-                ? 'w-full translate-x-0'
-                : 'w-full -translate-x-full sm:translate-x-0'
+                ? 'w-[50vw] translate-x-0'
+                : 'w-[50vw] -translate-x-full sm:translate-x-0'
         ]" @mouseenter="isHovered = true" @mouseleave="isHovered = false">
-        <div class="flex flex-col flex-1 py-6 gap-6" :class="open ? 'items-start px-6' : 'items-center'"">
+        <div class="flex flex-col flex-1 py-6 gap-6 items-center">
             <NuxtLink to="/competitions" @click="emit('close')" class="group flex items-center gap-3 h-[16px]">
                 <Icon name="icons8:finish-flag" class="text-on-surface-variant group-hover:text-primary-container" />
                 <span v-if="isExpanded" class="text-on-surface-variant group-hover:text-primary-container">

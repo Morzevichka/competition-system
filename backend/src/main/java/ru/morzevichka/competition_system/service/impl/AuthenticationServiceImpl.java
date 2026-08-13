@@ -19,13 +19,14 @@ import ru.morzevichka.competition_system.security.JwtProvider;
 import ru.morzevichka.competition_system.service.AuthenticationService;
 import ru.morzevichka.competition_system.service.UserService;
 
+import java.util.Objects;
+
 @Service
 @RequiredArgsConstructor
 public class AuthenticationServiceImpl implements AuthenticationService {
 
     private final UserService userService;
     private final JwtProvider jwtProvider;
-    private final JwtProperties jwtProperties;
     private final AuthenticationManager authenticationManager;
 
     @Override
@@ -69,40 +70,6 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         String refreshToken = jwtProvider.generateRefreshToken(username);
 
         return new AuthResult(accessToken, refreshToken, null);
-    }
-
-    @Override
-    public void clearAuthCookie(HttpServletResponse response) {
-        Cookie accessCookie = new Cookie("accessToken", "");
-        accessCookie.setHttpOnly(true);
-        accessCookie.setPath("/");
-        accessCookie.setMaxAge(0);
-
-        Cookie refreshCookie = new Cookie("refreshToken", "");
-        refreshCookie.setHttpOnly(true);
-        refreshCookie.setPath("/");
-        refreshCookie.setMaxAge(0);
-
-        response.addCookie(accessCookie);
-        response.addCookie(refreshCookie);
-    }
-
-    @Override
-    public void addAuthCookie(HttpServletResponse response, String accessToken, String refreshToken) {
-        Cookie accessTokenCookie = new Cookie("accessToken", accessToken);
-        accessTokenCookie.setHttpOnly(true);
-        accessTokenCookie.setSecure(true);
-        accessTokenCookie.setPath("/");
-        accessTokenCookie.setMaxAge(Math.toIntExact(jwtProperties.getAccessExpiration() / 1000));
-
-        Cookie refreshTokenCookie = new Cookie("refreshToken", refreshToken);
-        refreshTokenCookie.setHttpOnly(true);
-        refreshTokenCookie.setSecure(true);
-        refreshTokenCookie.setPath("/");
-        refreshTokenCookie.setMaxAge(Math.toIntExact(jwtProperties.getRefreshExpiration() / 1000));
-
-        response.addCookie(accessTokenCookie);
-        response.addCookie(refreshTokenCookie);
     }
 
     private AuthResult createAuthResult(User user) {

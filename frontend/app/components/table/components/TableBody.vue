@@ -8,7 +8,7 @@ defineProps<{
 </script>
 
 <template>
-    <div class="bg-surface-container border border-outline-variant/20 rounded-lg">
+    <div class="bg-surface-container border border-outline-variant/20 rounded-lg overflow-hidden">
 
         <div class="overflow-x-auto">
             <table class="w-full table-fixed" :style="width ? { minWidth: width } : { minWidth: '800px' }">
@@ -31,7 +31,7 @@ defineProps<{
                     </tr>
                 </thead>
                 <tbody>
-                    <slot name="rows" />
+                    <slot />
                 </tbody>
             </table>
         </div>

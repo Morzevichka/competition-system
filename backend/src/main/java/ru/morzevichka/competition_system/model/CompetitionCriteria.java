@@ -3,8 +3,6 @@ package ru.morzevichka.competition_system.model;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 @Getter
@@ -22,6 +20,9 @@ public class CompetitionCriteria {
 
     @Column(name = "max_score", nullable = false)
     private Integer maxScore;
+
+    @Column(nullable = false)
+    private Integer position;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "competition_id", nullable = false)

@@ -24,6 +24,18 @@ export default defineNuxtPlugin(async () => {
 
     if (error?.response?.status !== 401) {
       authStore.clearAuth();
+      return ;
+    }
+    
+    const cookieHeader = event.node.req.headers.cookie ?? '';
+
+    const hasRefreshToken = cookieHeader
+      .split(";")
+      .some(cookie => cookie.trim().startsWith("refreshToken="));
+
+    if (!hasRefreshToken) {
+      authStore.clearAuth();
+      return ;
     }
 
     try {
@@ -39,21 +51,21 @@ export default defineNuxtPlugin(async () => {
         appendResponseHeader(event, 'set-cookie', cookie);
       }
 
-      const cookieHeader = setCookies
+      const newCookieHeader = setCookies
         .map(cookie => cookie.split(';')[0])
         .join('; ');
 
       const user: User = await $fetch('/api/users/me', {
         baseURL: config.public.apiBase,
         headers: {
-          cookie: cookieHeader
+          cookie: newCookieHeader 
         }
       });
 
       authStore.setUser(user);
     } catch {
       authStore.clearAuth();
-      // navigateTo("/login");
+      return;
     }
   }
 })

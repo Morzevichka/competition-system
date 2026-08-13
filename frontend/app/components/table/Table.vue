@@ -30,9 +30,7 @@ const emit = defineEmits<{
         </TableToolbar>
 
         <TableBody :columns="columns" :width-columns="widthColumns" :width="width">
-            <template #rows>
-                <slot name="rows" />
-            </template>
+            <slot name="rows" />
         </TableBody>
 
         <TablePagination v-if="pagination"

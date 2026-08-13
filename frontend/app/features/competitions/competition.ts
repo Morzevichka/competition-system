@@ -43,8 +43,9 @@ export interface CompetitionParticipantRequest {
 
 // COMPETITION JUDGES
 
-export interface CompetitionJudges {
+export interface CompetitionJudge {
     id: string
+    judge_id: string
     first_name: string
     last_name: string
 }
@@ -59,10 +60,12 @@ export interface CompetitionCriteria {
     id: string
     name: string
     max_score: number
+    position: number
 }
 
 export interface CompetitionCriteriaRequest {
     max_score: number
+    position: number
     criteria_id: string
     judge_id: string | null
 }
@@ -124,6 +127,7 @@ export interface CompetitionCriteriaDraft {
     id?: string
     name: string
     max_score: number
+    position: number
     criteria_id: string
     judge_id: string | null
 }

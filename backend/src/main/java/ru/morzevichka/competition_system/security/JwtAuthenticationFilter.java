@@ -26,6 +26,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtProvider jwtProvider;
     private final CustomAuthenticationEntryPoint authenticationEntryPoint;
+    private final CookieManager cookieManager;
 
     private static final String ACCESS_TOKEN_KEY = "accessToken";
 
@@ -33,12 +34,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         final String token = extractAccessToken(request);
 
-        if (token == null) {
-            filterChain.doFilter(request, response);
-            return;
-        }
-
-        if (SecurityContextHolder.getContext().getAuthentication() != null) {
+        if (token == null || SecurityContextHolder.getContext().getAuthentication() != null) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -50,9 +46,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             List<GrantedAuthority> authorities = List.of(
                     new SimpleGrantedAuthority(jwtProvider.extractRole(token).name())
             );
+
             if (userId != null) {
-                final UsernamePasswordAuthenticationToken authenticationToken
-                        = UsernamePasswordAuthenticationToken.authenticated(
+                final UsernamePasswordAuthenticationToken authenticationToken = UsernamePasswordAuthenticationToken.authenticated(
                         userId,
                         null,
                         authorities
@@ -62,7 +58,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(authenticationToken);
             }
         } catch (JwtException e) {
-            clearAuthCookie(response);
+            cookieManager.clearAuthCookie(response);
             SecurityContextHolder.clearContext();
 
             authenticationEntryPoint.commence(request, response, new BadCredentialsException("Invalid JWT"));
@@ -84,20 +80,5 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
         }
         return null;
-    }
-
-    private void clearAuthCookie(HttpServletResponse response) {
-        Cookie accessCookie = new Cookie("accessToken", "");
-        accessCookie.setHttpOnly(true);
-        accessCookie.setPath("/");
-        accessCookie.setMaxAge(0);
-
-        Cookie refreshCookie = new Cookie("refreshToken", "");
-        refreshCookie.setHttpOnly(true);
-        refreshCookie.setPath("/");
-        refreshCookie.setMaxAge(0);
-
-        response.addCookie(accessCookie);
-        response.addCookie(refreshCookie);
     }
 }

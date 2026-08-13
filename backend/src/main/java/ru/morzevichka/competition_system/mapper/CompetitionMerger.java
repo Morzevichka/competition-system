@@ -3,8 +3,6 @@ package ru.morzevichka.competition_system.mapper;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import ru.morzevichka.competition_system.dto.competition.draft.*;
 import ru.morzevichka.competition_system.model.*;
@@ -94,6 +92,7 @@ public class CompetitionMerger {
 
         BiConsumer<CompetitionCriteria, CompetitionCriteriaDraft> updater = (criteria, dto) -> {
             criteria.setJudge(judgeMap.get(dto.judgeId()));
+            criteria.setPosition(dto.position());
             criteria.setMaxScore(dto.maxScore());
             criteria.setCriteria(entityManager.getReference(Criteria.class, dto.criteriaId()));
         };

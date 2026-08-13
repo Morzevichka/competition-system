@@ -61,15 +61,15 @@ public class PilotServiceImpl implements PilotService {
     @Override
     @Transactional
     public Pilot update(UUID id, UpdatePilotRequest body) {
-        if (pilotRepository.existsByNickname(body.nickname())) {
+        Pilot pilot = getById(id);
+
+        if (!pilot.getNickname().equals(body.nickname()) && pilotRepository.existsByNickname(body.nickname())) {
             throw new NicknameAlreadyTakenException("Nickname пилота занят");
         }
 
-        if (pilotRepository.existsByTgUsername(body.tgUsername())) {
+        if (!pilot.getTgUsername().equals(body.tgUsername()) && pilotRepository.existsByTgUsername(body.tgUsername())) {
             throw new TgUsernameAlreadyTakenException("Telegram пилота занят");
         }
-
-        Pilot pilot = getById(id);
 
         pilot.setNickname(body.nickname());
         pilot.setFirstName(body.firstName());

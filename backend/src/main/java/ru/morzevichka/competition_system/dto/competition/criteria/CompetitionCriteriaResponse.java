@@ -11,7 +11,8 @@ public record CompetitionCriteriaResponse(
         UUID id,
         String name,
         @JsonProperty("max_score")
-        Integer maxScore
+        Integer maxScore,
+        Integer position
 ) {
 
     public static CompetitionCriteriaResponse fromEntity(CompetitionCriteria e) {
@@ -19,6 +20,7 @@ public record CompetitionCriteriaResponse(
                 .id(e.getId())
                 .name(e.getCriteria().getName())
                 .maxScore(e.getMaxScore())
+                .position(e.getPosition())
                 .build();
     }
 }

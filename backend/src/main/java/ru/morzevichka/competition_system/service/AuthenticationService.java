@@ -12,8 +12,4 @@ public interface AuthenticationService {
     AuthResult register(RegisterRequest body);
 
     AuthResult refresh(String token);
-
-    void clearAuthCookie(HttpServletResponse response);
-
-    void addAuthCookie(HttpServletResponse response, String accessToken, String refreshToken);
 }

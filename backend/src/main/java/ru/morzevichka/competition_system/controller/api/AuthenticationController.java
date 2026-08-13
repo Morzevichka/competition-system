@@ -9,6 +9,7 @@ import ru.morzevichka.competition_system.dto.auth.LoginRequest;
 import ru.morzevichka.competition_system.dto.auth.RegisterRequest;
 import ru.morzevichka.competition_system.dto.internal.AuthResult;
 import ru.morzevichka.competition_system.dto.user.UserMeResponse;
+import ru.morzevichka.competition_system.security.CookieManager;
 import ru.morzevichka.competition_system.service.AuthenticationService;
 
 @RestController
@@ -17,6 +18,7 @@ import ru.morzevichka.competition_system.service.AuthenticationService;
 public class AuthenticationController {
 
     private final AuthenticationService authenticationService;
+    private final CookieManager cookieManager;
 
     @PostMapping("/login")
     public ResponseEntity<UserMeResponse> login(
@@ -24,7 +26,7 @@ public class AuthenticationController {
             HttpServletResponse response
     ) {
         AuthResult authResult = authenticationService.login(body);
-        authenticationService.addAuthCookie(response, authResult.accessToken(), authResult.refreshToken());
+        cookieManager.addAuthCookie(response, authResult.accessToken(), authResult.refreshToken());
         return ResponseEntity.ok(authResult.user());
     }
 
@@ -34,7 +36,7 @@ public class AuthenticationController {
             HttpServletResponse response
     ) {
         AuthResult authResult = authenticationService.register(body);
-        authenticationService.addAuthCookie(response, authResult.accessToken(), authResult.refreshToken());
+        cookieManager.addAuthCookie(response, authResult.accessToken(), authResult.refreshToken());
         return ResponseEntity.ok(authResult.user());
     }
 
@@ -44,13 +46,13 @@ public class AuthenticationController {
             HttpServletResponse response
     ) {
         AuthResult authResult = authenticationService.refresh(refreshToken);
-        authenticationService.addAuthCookie(response, authResult.accessToken(), authResult.refreshToken());
+        cookieManager.addAuthCookie(response, authResult.accessToken(), authResult.refreshToken());
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/logout")
     public void logout(HttpServletResponse response) {
-        authenticationService.clearAuthCookie(response);
+        cookieManager.clearAuthCookie(response);
     }
 }
 

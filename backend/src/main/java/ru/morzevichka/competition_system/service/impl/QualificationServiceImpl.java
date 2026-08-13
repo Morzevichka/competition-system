@@ -2,10 +2,22 @@ package ru.morzevichka.competition_system.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.morzevichka.competition_system.dto.ws.qualification.ChangeQualificationParticipantCommand;
+import ru.morzevichka.competition_system.dto.ws.qualification.ChangeQualificationScoreCommand;
+import ru.morzevichka.competition_system.exception.qualification.QualificationNotFoundException;
+import ru.morzevichka.competition_system.exception.qualification.QualificationScoreNotValidException;
+import ru.morzevichka.competition_system.listener.event.QualificationScoreChangedEvent;
+import ru.morzevichka.competition_system.exception.qualification.QualificationScoreNotFoundException;
 import ru.morzevichka.competition_system.model.*;
 import ru.morzevichka.competition_system.repository.QualificationRepository;
+import ru.morzevichka.competition_system.repository.QualificationRunQueryRepository;
+import ru.morzevichka.competition_system.repository.QualificationScoreQueryRepository;
+import ru.morzevichka.competition_system.security.Authentications;
 import ru.morzevichka.competition_system.service.CompetitionService;
 import ru.morzevichka.competition_system.service.QualificationService;
 
@@ -18,33 +30,54 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class QualificationServiceImpl implements QualificationService {
 
-    private final QualificationRepository repository;
+    private final QualificationRepository qualificationRepository;
+    private final QualificationScoreQueryRepository qualificationScoreQueryRepository;
+    private final QualificationRunQueryRepository qualificationRunQueryRepository;
+
     private final CompetitionService competitionService;
+    private final ApplicationEventPublisher publisher;
+
+    @Override
+    public Qualification getById(UUID qualificationId) {
+        return qualificationRepository.findById(qualificationId)
+                .orElseThrow(() -> new QualificationNotFoundException("Квалификация не найдена"));
+    }
 
     @Override
     public List<Qualification> getCompetitionQualifications(UUID id) {
-        List<Qualification> qualifications = repository.findAllWithRunsByCompetitionId(id);
-        repository.findAllWithScoresByCompetitionId(id);
+        List<Qualification> qualifications = qualificationRepository.findAllByCompetitionId(id);
+        qualificationRunQueryRepository.findAllByCompetitionId(id);
         return qualifications;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Qualification> getCompetitionQualificationsDetailed(UUID id) {
+    public List<Qualification> getCompetitionQualificationsPublic(UUID id) {
         Competition competition = competitionService.getById(id);
 
-        List<Qualification> qualifications = repository.findAllWithDetailedRunsByCompetitionId(competition.getId());
-        repository.findAllWithDetailedScoresByCompetitionId(competition.getId());
+        List<Qualification> qualifications = qualificationRepository.findAllDetailedByCompetitionId(competition.getId());
+        qualificationRunQueryRepository.findAllForPublicByCompetitionId(competition.getId());
+
+        return qualifications;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Qualification> getCompetitionQualificationsJudge(UUID id) {
+        Competition competition = competitionService.getById(id);
+
+        List<Qualification> qualifications = qualificationRepository.findAllDetailedByCompetitionId(competition.getId());
+        qualificationRunQueryRepository.findAllForJudgeByCompetitionId(competition.getId());
 
         return qualifications;
     }
 
     @Override
     @Transactional
-    public void createForCompetition(UUID competitionId) {
+    public List<Qualification> createForCompetition(UUID competitionId) {
         Competition competition = competitionService.getCompetitionWithParticipantsAndCriteria(competitionId);
 
-        saveQualifications(competition);
+        return saveQualifications(competition);
     }
 
     @Override
@@ -57,16 +90,72 @@ public class QualificationServiceImpl implements QualificationService {
         syncQualifications(competition, qualifications);
     }
 
-    private void saveQualifications(Competition competition) {
+    @Override
+    @Transactional
+    public void adminChangeQualificationScore(ChangeQualificationScoreCommand command) {
+        QualificationScore score = getQualificationScoreById(command.scoreId());
+
+        changeScore(score, command.score());
+
+        publisher.publishEvent(new QualificationScoreChangedEvent(
+                command.competitionId(),
+                score.getId(),
+                score.getScore()
+        ));
+    }
+
+    @Override
+    @Transactional
+    public void judgeChangeQualificationScore(ChangeQualificationScoreCommand command, Authentication authentication) {
+        QualificationScore score = getQualificationScoreForJudgeById(command.scoreId());
+
+        if (Authentications.hasAuthority(authentication, UserRole.JUDGE.name())) {
+            UUID judgeId = (UUID) authentication.getPrincipal();
+
+            if (!score.getCompetitionCriteria().getJudge().getUser().getId().equals(judgeId)) {
+                throw new AccessDeniedException("Judge can't edit this score");
+            }
+        }
+
+        changeScore(score, command.score());
+
+        publisher.publishEvent(new QualificationScoreChangedEvent(
+                command.competitionId(),
+                score.getId(),
+                score.getScore()
+        ));
+    }
+
+    private void changeScore(QualificationScore score, Integer value) {
+        if (score.getCompetitionCriteria().getMaxScore().compareTo(value) < 0) {
+            throw new QualificationScoreNotValidException("Score more than max score");
+        }
+
+        score.setScore(value);
+    }
+
+    private QualificationScore getQualificationScoreById(UUID id) {
+        return qualificationScoreQueryRepository.findWithCriteriaById(id)
+                .orElseThrow(() -> new QualificationScoreNotFoundException("Score not found"));
+    }
+
+    private QualificationScore getQualificationScoreForJudgeById(UUID id) {
+        return qualificationScoreQueryRepository.findWithCriteriaAndUserById(id)
+                .orElseThrow(() -> new QualificationScoreNotFoundException("Score not found"));
+    }
+
+    private List<Qualification> saveQualifications(Competition competition) {
         List<Qualification> qualifications = new ArrayList<>();
 
         competition.getParticipants().forEach(participant -> {
             qualifications.add(createQualification(competition, participant));
         });
 
-        repository.saveAll(qualifications);
+        List<Qualification> saved = qualificationRepository.saveAll(qualifications);
 
-        log.info("Create {} qualifications with {} criteria in each", qualifications.size(), competition.getCriteria().size());
+        log.info("Create {} qualifications with {} criteria in each", saved.size(), competition.getCriteria().size());
+
+        return saved;
     }
 
     private Qualification createQualification(Competition competition, CompetitionParticipant participant) {
@@ -111,8 +200,15 @@ public class QualificationServiceImpl implements QualificationService {
                 .build();
     }
 
-    private void syncQualifications(Competition competition, List<Qualification> existingQualificaitons) {
-        Map<UUID, Qualification> existingMap = existingQualificaitons.stream()
+    private QualificationState createState(Qualification qualification) {
+        return QualificationState.builder()
+                .qualification(qualification)
+                .runNumber(1)
+                .build();
+    }
+
+    private void syncQualifications(Competition competition, List<Qualification> existingQualifications) {
+        Map<UUID, Qualification> existingMap = existingQualifications.stream()
                 .collect(Collectors.toMap(
                         qualification -> qualification.getCompetitionParticipant().getId(),
                         Function.identity()
@@ -131,9 +227,9 @@ public class QualificationServiceImpl implements QualificationService {
             }
         });
 
-        repository.saveAll(toSave);
+        qualificationRepository.saveAll(toSave);
 
-        repository.deleteAll(existingMap.values());
+        qualificationRepository.deleteAll(existingMap.values());
 
         log.info("Update {} Qualifications with {} criteria in each, delete {} Qualifications",
                 toSave.size(),

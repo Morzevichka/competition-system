@@ -2,18 +2,13 @@ package ru.morzevichka.competition_system.mapper;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import ru.morzevichka.competition_system.dto.competition.create.*;
 import ru.morzevichka.competition_system.model.*;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Component
 public class CompetitionMapper {
@@ -68,6 +63,7 @@ public class CompetitionMapper {
                 .map(criteria ->
                         CompetitionCriteria.builder()
                                 .maxScore(criteria.maxScore())
+                                .position(criteria.position())
                                 .competition(competition)
                                 .criteria(entityManager.getReference(Criteria.class, criteria.criteriaId()))
                                 .judge(judgeMap.get(criteria.judgeId()))

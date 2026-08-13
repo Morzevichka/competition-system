@@ -69,6 +69,7 @@ export const useCompetitionDraft = () => {
     model.value.criteria.map(criteria => ({
       criteria_id: criteria.criteria_id,
       max_score: criteria.max_score,
+      position: criteria.position,
       judge_id: criteria.judge_id,
     }));
 

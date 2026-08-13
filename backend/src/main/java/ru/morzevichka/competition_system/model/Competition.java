@@ -2,8 +2,6 @@ package ru.morzevichka.competition_system.model;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.Fetch;
-import org.hibernate.annotations.FetchMode;
 import ru.morzevichka.competition_system.util.SlugUtil;
 
 import java.time.LocalDateTime;

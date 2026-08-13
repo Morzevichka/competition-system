@@ -106,13 +106,18 @@ const addCriteriaToCompetition = (criteria: Criteria) => {
     model.value.push({
         name: criteria.name,
         max_score: 0,
+        position: 0,
         criteria_id: criteria.id,
         judge_id: null
     });
+     
+    updatePositionCriteria();
 };
 
 const removeCriteriaFromCompetition = (criteria_id: string) => {
     model.value = model.value.filter(c => c.criteria_id !== criteria_id);
+
+    updatePositionCriteria();
 };
 
 const updateMaxPoints = (
@@ -132,6 +137,16 @@ const changePage = async (newPage: number) => {
     pageInfoAvailableCriteria.value.page = newPage;
     await fetchCriteria();
 };
+
+const updatePositionCriteria = () => {
+    model.value.forEach((c, i) => c.position = i + 1);
+}
+
+watch(model, () => {
+    updatePositionCriteria();
+}, {
+    deep: false
+});
 
 onMounted(async () => {
     await Promise.all([

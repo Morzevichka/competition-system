@@ -8,7 +8,7 @@ export const useDisplayUtils = () => {
         return time ? date.toLocaleString("ru-RU") : date.toLocaleDateString("ru-RU")
     }
 
-    const formatNames = (firstName: string, lastName: string) => {
+    const formatNames = (firstName: string | undefined, lastName: string | undefined) => {
         return `${lastName} ${firstName}`;
     };
 

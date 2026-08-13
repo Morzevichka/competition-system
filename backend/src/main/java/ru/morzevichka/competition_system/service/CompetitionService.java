@@ -9,7 +9,6 @@ import ru.morzevichka.competition_system.model.CompetitionCriteria;
 import ru.morzevichka.competition_system.model.CompetitionParticipant;
 import ru.morzevichka.competition_system.model.CompetitionStatus;
 
-import java.time.LocalDateTime;
 import java.util.*;
 
 public interface CompetitionService {
