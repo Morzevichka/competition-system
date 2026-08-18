@@ -1,0 +1,64 @@
+services:
+  database:
+    image: postgres:17-alpine
+    container_name: database
+    environment:
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_DATABASE}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME}"]
+      interval: 1m30s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: morzevichka/backend:latest
+    container_name: backend
+    environment:
+      - DB_HOST=${DB_HOST}
+      - DB_DATABASE=${DB_DATABASE}
+      - DB_PORT=${DB_PORT}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - FRONTEND_URL=${FRONTEND_URL}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+    ports:
+      - "127.0.0.1:8081:8081"
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl", "http://localhost:8081/actuator/health"]
+      interval: 1m30s
+      timeout: 30s
+      retries: 5
+    depends_on:
+      database:
+        condition: service_healthy
+
+  frontend:
+    image: morzevichka/frontend:latest
+    container_name: frontend
+    environment:
+      - NUXT_PUBLIC_API_BASE=${NUXT_PUBLIC_API_BASE}
+      - NUXT_API_INTERNAL_BASE=${NUXT_API_INTERNAL_BASE}
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl", "http://localhost:3000"]
+      interval: 1m30s
+      timeout: 30s
+      retries: 5
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  pg-data:

@@ -14,7 +14,7 @@ export const useWebSocket = () => {
 
             const stompClient = new Client({
                 webSocketFactory: () => new SockJS(
-                    'http://localhost:8081/ws'
+                    "/ws"
                 ),
 
                 reconnectDelay: 5000,

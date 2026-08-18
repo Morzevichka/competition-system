@@ -1,0 +1,57 @@
+on:
+  workflow_run:
+    workflows:
+      - "Backend CI"
+      - "Frontend CI"
+    types:
+      - completed
+
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    if: |
+      github.event_name == 'workflow_dispatch' || 
+      (
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_branch == 'main'
+      )
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Prepare Key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/key
+          chmod 400 ~/.ssh/key
+
+      - name: Copy Files on server
+        run: |
+          mkdir -p /opt/app
+          scp -i ~/.ssh/key -o StrictHostKeyChecking=no -r infra/* root@157.228.134.128:/opt/app/
+
+      - name: Prepare env file
+        run: |
+          echo "${{ secrets.ENV }}" > /tmp/.env
+          chmod 400 /tmp/.env
+
+      - name: Copy .env on server
+        run: |
+          scp -i ~/.ssh/key -o StrictHostKeyChecking=no -r /tmp/.env root@157.228.134.128:/opt/app/
+
+      - name: Start
+        run: |
+          ssh -o StrictHostKeyChecking=no root@${{ secrets.SSH_HOST }} -i ~/.ssh/key -p ${{ secrets.SSH_PORT }} "chmod 700 /opt/app/deploy.sh && /opt/app/deploy.sh"
+
+      # - name: Pull & Deploy Images
+      #   uses: appleboy/ssh-action@v1
+      #   with:
+      #     host: ${{ secrets.SSH_HOST }}
+      #     key: ${{ secrets.SSH_KEY }}
+      #     port: ${{ secrets.SSH_PORT }}
+      #     script: |
+      #       chmod 770 /opt/app/deploy.sh
+      #       /opt/app/deploy.sh

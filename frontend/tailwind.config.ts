@@ -52,34 +52,6 @@ export default <Partial<Config>>{
         'on-tertiary-active-container': '#66f2ff',
         'on-tertiary': '#33eeff',
 
-        "light-cyan": {
-          "50": "#e5fdff",
-          "100": "#ccfbff",
-          "200": "#99f7ff",
-          "300": "#66f2ff",
-          "400": "#33eeff",
-          "500": "#00eaff",
-          "600": "#00bbcc",
-          "700": "#008c99",
-          "800": "#005e66",
-          "900": "#002f33",
-          "950": "#002124"
-        }
-
-        // 'primary': '#dbfcff',
-        // 'primary-container': '#00f0ff',
-        // 'on-primary': '#00363a',
-        // 'on-primary-container': '#003033',
-
-        // 'secondary': '#d1bcff',
-        // 'secondary-container': '#7000ff',
-        // 'on-secondary': '#3c0090',
-        // 'on-secondary-container': '#ddcdff',
-
-        // 'tertiary': '#f5f5f5',
-        // 'tertiary-container': '#d9d9d9',
-        // 'on-tertiary': '#2f3131',
-        // 'on-tertiary-container': '#5d5f5f',
       },
 
       fontFamily: {

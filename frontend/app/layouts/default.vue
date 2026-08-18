@@ -1,9 +1,9 @@
-<script setup>
+<script setup lang="ts">
 import SideBar from '~/components/layout/SideBar.vue'
 import TopBar from '~/components/layout/TopBar.vue'
 import { ref } from 'vue'
 
-const isSidebarOpen = ref(false);
+const isSidebarOpen = ref<boolean>(false);
 
 const toggleSidebar = () => {
     isSidebarOpen.value = !isSidebarOpen.value

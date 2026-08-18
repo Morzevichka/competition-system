@@ -1,24 +1,31 @@
 import { usePrivateApi } from "~/composables/api/client/usePrivateApi";
 import type { Page } from "~/types/page";
-import type { Criteria, CreateCriteriaRequest, UpdateCriteriaRequest} from "~/features/criteria/criteria";
+import type {
+  Criteria,
+  CreateCriteriaRequest,
+  UpdateCriteriaRequest,
+} from "~/features/criteria/criteria";
 
 export const useCriteriaApi = () => {
-    const usePrivate = usePrivateApi();
+  const usePrivate = usePrivateApi();
 
-    return {
-        get: (page: number, q?: string) => {
-            const params = new URLSearchParams({
-                page: page.toString(),
-            })
+  return {
+    get: (page: number, q?: string) => {
+      const params = new URLSearchParams({
+        page: page.toString(),
+      });
 
-            if (q) {
-                params.set("q", q);
-            }
+      if (q) {
+        params.set("q", q);
+      }
 
-            return usePrivate.get<Page<Criteria>>(`/api/criteria?${params}`)
-        },
-        post: (body: CreateCriteriaRequest) => usePrivate.post<Criteria>("/api/criteria", body),
-        put: (id: string, body: UpdateCriteriaRequest) => usePrivate.put<Criteria>(`/api/criteria/${id}`, body),
-        delete: (id: string) => usePrivate.delete<void>(`/api/criteria/${id}`)
-    }
-}
+      return usePrivate.get<Page<Criteria>>(`/criteria?${params}`);
+    },
+    post: (body: CreateCriteriaRequest) =>
+      usePrivate.post<Criteria>("/criteria", body),
+    put: (id: string, body: UpdateCriteriaRequest) =>
+      usePrivate.put<Criteria>(`/criteria/${id}`, body),
+    delete: (id: string) => usePrivate.delete<void>(`/criteria/${id}`),
+  };
+};
+

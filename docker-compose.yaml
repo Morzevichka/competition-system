@@ -2,19 +2,74 @@ services:
   database:
     image: postgres:17-alpine
     container_name: database
+    env_file:
+        - .env.dev
     environment:
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_DATABASE}
-    volumes:
-      - pg-data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    networks:
+      - app-network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME}"]
-      interval: 10s
+      interval: 1m30s
       timeout: 5s
       retries: 5
 
+  backend:
+    build: ./../backend
+    image: backend
+    container_name: backend
+    env_file:
+        - .env.dev
+    environment:
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_DATABASE=${DB_DATABASE}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - FRONTEND_URL=${FRONTEND_URL}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+    ports:
+      - "8081:8081"
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl", "http://localhost:8081/actuator/health"]
+      interval: 1m30s
+      timeout: 30s
+      retries: 5
+    depends_on:
+      database:
+        condition: service_healthy
+
+  frontend:
+    build: ./../frontend
+    image: frontend
+    container_name: frontend
+    env_file:
+        - .env.dev
+    environment:
+      - NUXT_PUBLIC_API_URL=${NUXT_PUBLIC_API_URL}
+      - NUXT_API_INTERNAL_BASE=${NUXT_API_INTERNAL_BASE}
+
+    ports:
+      - "3000:3000"
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl", "http://localhost:3000"]
+      interval: 1m30s
+      timeout: 30s
+      retries: 5
+
+networks:
+  app-network:
+    driver: bridge
+
 volumes:
- pg-data:
+  pg-data:
