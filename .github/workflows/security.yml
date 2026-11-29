@@ -1,0 +1,67 @@
+name: Security
+
+on:
+    pull_request:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+permissions:
+    pull-requests: read
+    contents: read
+
+jobs:
+    semgrep:
+        name: Semgrep (SAST)
+        runs-on: ubuntu-latest
+
+        container:
+            image: semgrep/semgrep
+
+        if: (github.actor != 'dependabot[bot]')
+
+        steps:
+            - uses: actions/checkout@v6
+            - run: semgrep ci --no-suppress-errors
+              env:
+                SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
+
+    trivy:
+        name: Trivy (SCA, Misconfig, Secrets)
+        runs-on: ubuntu-22.04
+
+        steps:
+            - uses: actions/checkout@v6
+
+            - name: Setup Java
+              uses: actions/setup-java@v5
+              with:
+                  distribution: temurin
+                  java-version: 25
+                  cache: maven
+                  cache-dependency-path: backend/**/pom.xml
+
+            - name: Resolve Maven dependencies
+              working-directory: backend
+              run: mvn -B -ntp dependency:resolve
+
+            - name: Trivy filesystem scan
+              uses: aquasecurity/trivy-action@v0.36.0
+              with:
+                  version: 'v0.76.2'
+                  scan-type: 'fs'
+                  format: 'table'
+                  scan-ref: '.'
+                  scanners: 'vuln,misconfig,secret'
+                  severity: 'HIGH,CRITICAL'
+                  exit-code: 1
+
+    backend:
+        needs: [semgrep, trivy]
+        uses: ./.github/workflows/backend.yml
+        secrets: inherit
+
+    frontend:
+        needs: [semgrep, trivy]
+        uses: ./.github/workflows/frontend.yml
+        secrets: inherit
