@@ -7,10 +7,10 @@ import java.util.List;
 
 @Builder
 public record CompetitionDraft(
-        CompetitionInfoDraft info,
-        List<CompetitionParticipantDraft> participants,
-        List<CompetitionJudgeDraft> judges,
-        List<CompetitionCriteriaDraft> criteria,
+        @jakarta.validation.Valid @jakarta.validation.constraints.NotNull CompetitionInfoDraft info,
+        @jakarta.validation.Valid @jakarta.validation.constraints.NotEmpty List<CompetitionParticipantDraft> participants,
+        @jakarta.validation.Valid @jakarta.validation.constraints.NotEmpty List<CompetitionJudgeDraft> judges,
+        @jakarta.validation.Valid @jakarta.validation.constraints.NotEmpty List<CompetitionCriteriaDraft> criteria,
         List<CompetitionScheduleDraft> schedule
 ) {
     public static CompetitionDraft fromEntity(Competition e) {

@@ -33,7 +33,5 @@ public interface CompetitionService {
 
     void endCompetition(UUID id);
 
-    List<Competition> getShouldActiveCompetitions();
-
-    List<Competition> getShouldFinishedCompetitions();
+    List<Competition> getUnfinishedCompetitions();
 }

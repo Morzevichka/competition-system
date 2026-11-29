@@ -58,8 +58,9 @@ public class SecurityConfig {
             AuthenticationEntryPoint authenticationEntryPoint,
             JwtAuthenticationFilter jwtAuthenticationFilter
   ) {
-        http.cors(Customizer.withDefaults())
-                .csrf(CsrfConfigurer::disable)
+        http
+                .cors(Customizer.withDefaults())
+                .csrf(CsrfConfigurer::spa)
                 .authorizeHttpRequests(req -> req
                         .requestMatchers(WHITE_LIST).permitAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_URLS).permitAll()

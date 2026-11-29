@@ -31,6 +31,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final String ACCESS_TOKEN_KEY = "accessToken";
 
     @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return request.getServletPath().startsWith("/api/auth/");
+    }
+
+    @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         final String token = extractAccessToken(request);
 
@@ -58,7 +63,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(authenticationToken);
             }
         } catch (JwtException e) {
-            cookieManager.clearAuthCookie(response);
+            cookieManager.clearAccessCookie(response);
             SecurityContextHolder.clearContext();
 
             authenticationEntryPoint.commence(request, response, new BadCredentialsException("Invalid JWT"));

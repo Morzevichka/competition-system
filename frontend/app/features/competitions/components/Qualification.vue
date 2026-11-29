@@ -129,7 +129,12 @@ onMounted(async () => {
 
     subscription.value = ws.subcribe(
         `/topic/competition/${competitionId}/public`,
-        handleWebSocketEvent
+        handleWebSocketEvent,
+      async () => {
+        await Promise.all([fetchQualification(), fetchQualificationState()]);
+        scoresMap.clear();
+        initScoreMap();
+      },
     );
 });
 
@@ -140,6 +145,8 @@ onUnmounted(() => {
 
 <template>
     <TableLayout>
+    <p v-if="!ws.connected.value" role="status" class="mb-3 text-amber-700">Нет соединения с сервером. Данные могут быть устаревшими.</p>
+    <p v-if="ws.error.value" role="alert" class="mb-3 text-red-600">{{ ws.error.value }}</p>
         <slot />
         <Table
             title="Квалификация"

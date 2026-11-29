@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
 public class QualificationServiceImpl implements QualificationService {
 
     private final QualificationRepository qualificationRepository;
+    private final ru.morzevichka.competition_system.repository.QualificationStateRepository qualificationStateRepository;
     private final QualificationScoreQueryRepository qualificationScoreQueryRepository;
     private final QualificationRunQueryRepository qualificationRunQueryRepository;
 
@@ -95,10 +96,11 @@ public class QualificationServiceImpl implements QualificationService {
     public void adminChangeQualificationScore(ChangeQualificationScoreCommand command) {
         QualificationScore score = getQualificationScoreById(command.scoreId());
 
+        validateCompetition(score, command.competitionId());
         changeScore(score, command.score());
 
         publisher.publishEvent(new QualificationScoreChangedEvent(
-                command.competitionId(),
+                score.getQualificationRun().getQualification().getCompetition().getId(),
                 score.getId(),
                 score.getScore()
         ));
@@ -110,6 +112,9 @@ public class QualificationServiceImpl implements QualificationService {
         QualificationScore score = getQualificationScoreForJudgeById(command.scoreId());
 
         if (Authentications.hasAuthority(authentication, UserRole.JUDGE.name())) {
+            if (score.getQualificationRun().getQualification().getCompetition().getStatus() != CompetitionStatus.ACTIVE) {
+                throw new AccessDeniedException("Судейство доступно только для активного соревнования");
+            }
             UUID judgeId = (UUID) authentication.getPrincipal();
 
             if (!score.getCompetitionCriteria().getJudge().getUser().getId().equals(judgeId)) {
@@ -117,16 +122,26 @@ public class QualificationServiceImpl implements QualificationService {
             }
         }
 
+        validateCompetition(score, command.competitionId());
         changeScore(score, command.score());
 
         publisher.publishEvent(new QualificationScoreChangedEvent(
-                command.competitionId(),
+                score.getQualificationRun().getQualification().getCompetition().getId(),
                 score.getId(),
                 score.getScore()
         ));
     }
 
+    private void validateCompetition(QualificationScore score, UUID competitionId) {
+        if (!score.getQualificationRun().getQualification().getCompetition().getId().equals(competitionId)) {
+            throw new QualificationScoreNotValidException("Оценка принадлежит другому соревнованию");
+        }
+    }
+
     private void changeScore(QualificationScore score, Integer value) {
+        if (value == null || value < 0) {
+            throw new QualificationScoreNotValidException("Оценка должна быть целым неотрицательным числом");
+        }
         if (score.getCompetitionCriteria().getMaxScore().compareTo(value) < 0) {
             throw new QualificationScoreNotValidException("Score more than max score");
         }
@@ -230,6 +245,14 @@ public class QualificationServiceImpl implements QualificationService {
         qualificationRepository.saveAll(toSave);
 
         qualificationRepository.deleteAll(existingMap.values());
+        qualificationRepository.flush();
+        // ON DELETE CASCADE removes the state if its current participant was removed.
+        if (qualificationStateRepository.findByCompetition_Id(competition.getId()).isEmpty()) {
+            Qualification first = toSave.stream().min(Comparator.comparing(
+                    q -> q.getCompetitionParticipant().getPosition())).orElseThrow();
+            qualificationStateRepository.save(QualificationState.builder()
+                    .competition(competition).qualification(first).runNumber(1).build());
+        }
 
         log.info("Update {} Qualifications with {} criteria in each, delete {} Qualifications",
                 toSave.size(),

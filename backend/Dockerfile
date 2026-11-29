@@ -60,4 +60,4 @@ USER 1000
 
 EXPOSE 8081
 
-ENTRYPOINT ["/jre/bin/java", "-jar", "app.jar"]
+ENTRYPOINT ["/jre/bin/java", "-XX:UseAVX=2" ,"-jar", "app.jar"]

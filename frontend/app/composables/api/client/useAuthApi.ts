@@ -27,5 +27,10 @@ export const useAuthApi = () => {
       client("/auth/logout", {
         method: "POST",
       }),
+
+    csrf: () =>
+      client("/auth/csrf", {
+        method: "GET"
+      }),
   };
 };

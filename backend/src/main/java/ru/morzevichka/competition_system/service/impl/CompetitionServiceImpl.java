@@ -121,6 +121,9 @@ public class CompetitionServiceImpl implements CompetitionService {
     @Override
     @Transactional
     public Competition update(UUID id, CompetitionDraft body) {
+        if (body.participants() == null || body.participants().isEmpty()) {
+            throw new IllegalArgumentException("Для соревнования нужен хотя бы один участник");
+        }
         Competition competition = getCompetitionDraft(id);
 
         merger.setInfo(competition, body.info());
@@ -157,20 +160,7 @@ public class CompetitionServiceImpl implements CompetitionService {
     }
 
     @Override
-    public List<Competition> getShouldActiveCompetitions() {
-        return repository
-                .findAllByDateBeforeAndStatus(
-                        LocalDateTime.now(),
-                        CompetitionStatus.CREATED
-                );
-    }
-
-    @Override
-    public List<Competition> getShouldFinishedCompetitions() {
-        return repository
-                .findAllByDateBeforeAndStatus(
-                        LocalDateTime.now(),
-                        CompetitionStatus.ACTIVE
-                );
+    public List<Competition> getUnfinishedCompetitions() {
+        return repository.findAllByStatusNot(CompetitionStatus.FINISHED);
     }
 }

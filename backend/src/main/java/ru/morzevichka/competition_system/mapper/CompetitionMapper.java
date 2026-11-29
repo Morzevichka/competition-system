@@ -28,6 +28,7 @@ public class CompetitionMapper {
             Competition competition,
             List<CreateCompetitionParticipantRequest> dto
     ) {
+        if (dto == null) return List.of();
         return dto.stream()
                 .map(participant ->
                         CompetitionParticipant.builder()
@@ -45,6 +46,7 @@ public class CompetitionMapper {
             Competition competition,
             List<CreateCompetitionJudgeRequest> dto
     ) {
+        if (dto == null) return List.of();
         return dto.stream()
                 .map(judge ->
                         CompetitionJudge.builder()
@@ -59,6 +61,7 @@ public class CompetitionMapper {
             List<CreateCompetitionCriteriaRequest> dto,
             Map<UUID, CompetitionJudge> judgeMap
     ) {
+        if (dto == null) return List.of();
         return dto.stream()
                 .map(criteria ->
                         CompetitionCriteria.builder()
@@ -75,6 +78,7 @@ public class CompetitionMapper {
             Competition competition,
             List<CreateCompetitionScheduleRequest> dto
     ) {
+        if (dto == null) return List.of();
         return dto.stream()
                 .map(schedule ->
                         CompetitionSchedule.builder()

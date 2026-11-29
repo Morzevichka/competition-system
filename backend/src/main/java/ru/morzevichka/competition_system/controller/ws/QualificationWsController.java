@@ -1,6 +1,7 @@
 package ru.morzevichka.competition_system.controller.ws;
 
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -19,17 +20,17 @@ public class QualificationWsController {
     private final QualificationStateService qualificationStateService;
 
     @MessageMapping("/admin/changeScore")
-    public void adminChangeScore(ChangeQualificationScoreCommand command) {
+    public void adminChangeScore(@Valid ChangeQualificationScoreCommand command) {
         qualificationService.adminChangeQualificationScore(command);
     }
 
     @MessageMapping("/judge/changeScore")
-    public void judgeChangeScore(ChangeQualificationScoreCommand command, Principal principal) {
+    public void judgeChangeScore(@Valid ChangeQualificationScoreCommand command, Principal principal) {
         qualificationService.judgeChangeQualificationScore(command, (Authentication) principal);
     }
 
     @MessageMapping("/admin/changeParticipant")
-    public void adminChangeParticipant(ChangeQualificationParticipantCommand command) {
+    public void adminChangeParticipant(@Valid ChangeQualificationParticipantCommand command) {
         qualificationStateService.changeQualificationParticipant(command);
     }
 }

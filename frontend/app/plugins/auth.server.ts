@@ -16,9 +16,9 @@ export default defineNuxtPlugin(async () => {
     const apiBase = config.apiInternalBase as string;
 
     try {
-        const user: User = await $fetch('/api/users/me', {
+        const user: User = await $fetch('/users/me', {
             baseURL: apiBase,
-            headers: event.node.req.headers as HeadersInit
+            headers: { cookie: event.node.req.headers.cookie ?? '' }
         });
 
         authStore.setUser(user);
@@ -41,10 +41,10 @@ export default defineNuxtPlugin(async () => {
         }
 
         try {
-            const refreshResponse = await $fetch.raw('/api/auth/refresh', {
+            const refreshResponse = await $fetch.raw('/auth/refresh', {
                 method: 'POST',
                 baseURL: apiBase,
-                headers: event.node.req.headers as HeadersInit
+                headers: { cookie: event.node.req.headers.cookie ?? '' }
             });
 
             const setCookies = refreshResponse.headers.getSetCookie();
@@ -56,8 +56,10 @@ export default defineNuxtPlugin(async () => {
             const newCookieHeader = setCookies
                 .map(cookie => cookie.split(';')[0])
                 .join('; ');
+            // Later SSR requests must use the renewed access token too.
+            event.node.req.headers.cookie = newCookieHeader;
 
-            const user: User = await $fetch('/api/users/me', {
+            const user: User = await $fetch('/users/me', {
                 baseURL: apiBase,
                 headers: {
                     cookie: newCookieHeader 

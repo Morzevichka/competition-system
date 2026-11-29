@@ -1,6 +1,7 @@
 package ru.morzevichka.competition_system.config;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.handler.invocation.HandlerMethodArgumentResolver;
@@ -22,13 +23,16 @@ import java.util.List;
 @RequiredArgsConstructor
 public class WebSocketBrokerConfigurer implements WebSocketMessageBrokerConfigurer {
 
+    @Value("${application.frontend-url}")
+    private String frontendUrl;
+
     private final ApplicationContext applicationContext;
     private final CustomSecurityChannelInterceptor securityChannelInterceptor;
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/ws")
-                .setAllowedOriginPatterns("http://localhost:3000")
+                .setAllowedOrigins(frontendUrl)
                 .withSockJS();
     }
 
@@ -36,7 +40,7 @@ public class WebSocketBrokerConfigurer implements WebSocketMessageBrokerConfigur
     public void configureMessageBroker(MessageBrokerRegistry config) {
         config.setApplicationDestinationPrefixes("/app");
 
-        config.enableSimpleBroker("/topic");
+        config.enableSimpleBroker("/topic", "/queue");
     }
 
     @Override

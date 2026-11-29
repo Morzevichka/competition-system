@@ -1,21 +1,23 @@
 package ru.morzevichka.competition_system.dto.competition.create;
 
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.List;
 
 public record CreateCompetitionRequest(
-        CreateCompetitionInfoRequest info,
+        @Valid @NotNull CreateCompetitionInfoRequest info,
 
         @NotEmpty(message = "Для создания нужен минимум один участник")
-        List<CreateCompetitionParticipantRequest> participants,
+        @Valid List<CreateCompetitionParticipantRequest> participants,
 
         @NotEmpty(message = "Для создания нужен минимум один судья")
-        List<CreateCompetitionJudgeRequest> judges,
+        @Valid List<CreateCompetitionJudgeRequest> judges,
 
         @NotEmpty(message = "Для создания нужен минимум один критерий")
-        List<CreateCompetitionCriteriaRequest> criteria,
+        @Valid List<CreateCompetitionCriteriaRequest> criteria,
 
 //        @NotEmpty(message = "Для создания нужен минимум одно расписание")
-        List<CreateCompetitionScheduleRequest> schedule
+        @Valid List<CreateCompetitionScheduleRequest> schedule
 ) {}

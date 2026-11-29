@@ -8,9 +8,10 @@ export default defineNuxtConfig({
     ],
     css: ["@/assets/css/main.css"],
     runtimeConfig: {
-        apiInternalBase: `${process.env.NUXT_API_INTERNAL_BASE}` || "http://localhost:8081/api",
+        apiInternalBase: process.env.NUXT_API_INTERNAL_BASE || "http://localhost:8081/api",
         public: {
-            apiBase: `${process.env.NUXT_PUBLIC_API_BASE}` || "http://localhost:8081/api",
+            wsUrl: process.env.NUXT_PUBLIC_WS_URL || "http://localhost:8081/ws",
+            apiBase: process.env.NUXT_PUBLIC_API_BASE || "http://localhost:8081/api",
         },
     },
     headlessui: {

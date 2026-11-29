@@ -119,7 +119,7 @@ public class CompetitionController {
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<Void> updateCompetitionDraft(
             @PathVariable UUID id,
-            @RequestBody CompetitionDraft body
+            @RequestBody @Valid CompetitionDraft body
     ) {
         competitionService.update(id, body);
         return ResponseEntity.ok().build();

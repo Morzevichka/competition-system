@@ -50,5 +50,5 @@ public interface CompetitionRepository extends JpaRepository<Competition, UUID>,
 
     boolean existsByName(String name);
 
-    List<Competition> findAllByDateBeforeAndStatus(LocalDateTime dateBefore, CompetitionStatus status);
+    List<Competition> findAllByStatusNot(CompetitionStatus status);
 }

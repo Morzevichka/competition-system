@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 import ru.morzevichka.competition_system.dto.auth.LoginRequest;
 import ru.morzevichka.competition_system.dto.auth.RegisterRequest;
@@ -19,6 +20,12 @@ public class AuthenticationController {
 
     private final AuthenticationService authenticationService;
     private final CookieManager cookieManager;
+
+    @GetMapping("/csrf")
+    public ResponseEntity<Void> csrf(CsrfToken csrfToken) {
+        csrfToken.getToken();
+        return ResponseEntity.noContent().build();
+    }
 
     @PostMapping("/login")
     public ResponseEntity<UserMeResponse> login(

@@ -8,6 +8,8 @@ export const useAuth = () => {
   const authApi = useAuthApi();
 
   const login = async (data: Login) => {
+    await authApi.csrf();
+
     const result: User = await authApi.login(data);
     authStore.setUser(result);
     return result;

@@ -125,7 +125,7 @@ public class CompetitionMerger {
 
         merge(
                 competition.getSchedule(),
-                drafts,
+                drafts == null ? List.of() : drafts,
                 CompetitionSchedule::getId,
                 CompetitionScheduleDraft::id,
                 creator,

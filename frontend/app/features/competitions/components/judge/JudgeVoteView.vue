@@ -275,7 +275,7 @@ const handleWebSocketEvent = (event: WebSocketEvent<any>) => {
         case 'QUALIFICATION_STATE_CHANGED': {
             updateState(event.data.qualification_id, event.data.run_number);
 
-            if (synchronized) {
+            if (synchronized.value) {
                 syncWithQualificationState();
             }
         }
@@ -285,7 +285,15 @@ const handleWebSocketEvent = (event: WebSocketEvent<any>) => {
 const connectWebSocket = async () => {
     subscription.value = ws.subcribe(
         `/topic/competition/${competitionId}/public`,
-        handleWebSocketEvent
+        handleWebSocketEvent,
+      async () => {
+        await fetchQualification();
+        scoresMap.clear();
+        qualificationMap.clear();
+        initScoreMap();
+        initQualificationMap();
+        await fetchQualificationState();
+      },
     );
 };
 
@@ -312,6 +320,8 @@ onUnmounted(() => {
 
 <template>
     <TableLayout>
+    <p v-if="!ws.connected.value" role="status" class="mb-3 text-amber-700">Нет соединения с сервером. Данные могут быть устаревшими.</p>
+    <p v-if="ws.error.value" role="alert" class="mb-3 text-red-600">{{ ws.error.value }}</p>
 
     <div class="w-full flex flex-col gap-6 mb-6">
 

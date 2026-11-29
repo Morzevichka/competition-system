@@ -1,10 +1,10 @@
 import { useAuthStore } from "~/store/auth";
 import { useHttpClient } from "./useHttpClient";
 import { useAuth } from "~/composables/useAuth";
-
-let refreshPromise: Promise<any> | null = null;
-
 export const usePrivateApi = () => {
+  const app = useNuxtApp() as ReturnType<typeof useNuxtApp> & {
+    competitionRefresh?: Promise<void>;
+  };
   const client = useHttpClient();
   const auth = useAuth();
 
@@ -19,15 +19,15 @@ export const usePrivateApi = () => {
       }
 
       try {
-        if (!refreshPromise) {
-          refreshPromise = auth.refresh().finally(() => {
-            refreshPromise = null;
+        if (!app.competitionRefresh) {
+          app.competitionRefresh = auth.refresh().finally(() => {
+            app.competitionRefresh = undefined;
           });
         }
 
-        await refreshPromise;
+        await app.competitionRefresh;
       } catch (refreshError) {
-        refreshPromise = null;
+        app.competitionRefresh = undefined;
         useAuthStore().clearAuth();
         navigateTo("/login");
         throw refreshError;

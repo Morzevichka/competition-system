@@ -40,6 +40,12 @@ public class QualificationStateServiceImpl implements QualificationStateService 
 
         Qualification qualification = qualificationService.getById(command.qualificationId());
 
+        if (!qualification.getCompetition().getId().equals(command.competitionId())) {
+            throw new ru.morzevichka.competition_system.exception.qualification.QualificationScoreNotValidException("Квалификация принадлежит другому соревнованию");
+        }
+        if (command.runNumber() == null || command.runNumber() < 1 || command.runNumber() > 2) {
+            throw new ru.morzevichka.competition_system.exception.qualification.QualificationScoreNotValidException("Номер попытки должен быть 1 или 2");
+        }
         state.setQualification(qualification);
         state.setRunNumber(command.runNumber());
 

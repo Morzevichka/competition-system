@@ -3,12 +3,13 @@ package ru.morzevichka.competition_system.dto.ws.qualification;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.UUID;
+import jakarta.validation.constraints.*;
 
 public record ChangeQualificationParticipantCommand(
         @JsonProperty("competition_id")
-        UUID competitionId,
+        @NotNull UUID competitionId,
         @JsonProperty("qualification_id")
-        UUID qualificationId,
+        @NotNull UUID qualificationId,
         @JsonProperty("run_number")
-        Integer runNumber
+        @NotNull @Min(1) @Max(2) Integer runNumber
 ) {}

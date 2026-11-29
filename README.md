@@ -1,1 +1,1 @@
-competition system for racing events
+# Competition system

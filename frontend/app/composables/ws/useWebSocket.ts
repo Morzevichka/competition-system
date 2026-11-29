@@ -1,96 +1,42 @@
-import { Client, type IMessage, type StompSubscription } from "@stomp/stompjs";
-import SockJS from "sockjs-client";
-import type { WebSocketEvent } from "~/types/ws";
+import { Client } from '@stomp/stompjs';
+import SockJS from 'sockjs-client';
+import type { WebSocketEvent } from '~/types/ws';
+import { createWebSocketConnection } from '~/utils/websocketConnection';
 
 export const useWebSocket = () => {
-    const client = useState<Client | null>("ws-client", () => null);
-    const connected = useState<boolean>("ws-connected", () => false);
-
-    const connect = () => {
-        return new Promise<void>((resolve) => {
-            if (client.value?.connected) {
-                return ;
-            }
-
-            const stompClient = new Client({
-                webSocketFactory: () => new SockJS(
-                    "/ws"
-                ),
-
+    const app = useNuxtApp();
+    const config = useRuntimeConfig();
+    const connected = useState<boolean>('ws-connected', () => false);
+    const error = useState<string | null>('ws-error', () => null);
+    // Keep transport objects out of Nuxt's serializable useState payload.
+    const runtime = app as typeof app & {
+        competitionWebSocket?: ReturnType<typeof createWebSocketConnection>;
+    };
+    if (import.meta.client && !runtime.competitionWebSocket) {
+        runtime.competitionWebSocket = createWebSocketConnection(
+            callbacks => new Client({
+                ...callbacks,
+                webSocketFactory: () => new SockJS(config.public.wsUrl),
                 reconnectDelay: 5000,
-
-                debug: (str) => {
-                    console.log("STOMP", str);
-                },
-
-                onConnect() {
-                    connected.value = true;
-                    console.log("WebSocket connected");
-                    resolve();
-                },
-
-                onDisconnect() {
-                    connected.value = false;
-                    console.log("WebSocket disconnected");
-                },
-
-                onStompError(frame) {
-                    console.error("STOMP ERROR: ", frame);
-                }
-            });
-
-            client.value = stompClient;
-            stompClient.activate();
-        });
-    };
-
-    const subcribe = (
-        destination: string,
-        callback: (message: WebSocketEvent<any>) => void
-    ): StompSubscription | undefined => {
-
-        if (!client.value?.connected) {
-            console.warn("WebSocket is not connected");
-            return ;
-        }
-
-        return client.value.subscribe(
-            destination,
-            (message: IMessage) => {
-                callback(JSON.parse(message.body));
-            }
+            }),
+            value => { connected.value = value; if (value) error.value = null; },
+            message => { error.value = message; },
         );
-    };
-
-    const send = (
-        destination: string, 
-        body: any
-    ) => {
-        if (!client.value?.connected) {
-            console.warn("WebSocket is not connected");
-            return ;
-        }
-
-        client.value.publish({
-            destination,
-            body: JSON.stringify(body)
-        });
-    };
-
-    const disconnect = () => {
-        if (client.value) {
-            client.value.deactivate();
-            client.value = null;
-        }
-
-        connected.value = false;
     }
-
+    const connection = runtime.competitionWebSocket;
     return {
         connected,
-        connect,
-        disconnect,
-        subcribe,
-        send
+        error,
+        connect: () => connection?.connect() ?? Promise.resolve(),
+        disconnect: () => connection?.disconnect(),
+        // Preserve the existing public name used by competition views.
+        subcribe: (destination: string, callback: (event: WebSocketEvent<any>) => void,
+                   onReady?: () => void | Promise<void>) => connection?.subscribe(
+            destination, message => callback(JSON.parse(message.body)), onReady,
+        ),
+        send: (destination: string, body: unknown) => {
+            if (!connection) throw new Error('Нет соединения с сервером');
+            connection.send(destination, body);
+        },
     };
-}
+};
