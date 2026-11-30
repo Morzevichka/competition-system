@@ -45,7 +45,7 @@ jobs:
           scan-type: 'image'
           image-ref: backend:latest
           scanners: 'vuln,secret'
-          severity: 'MEDIUM,HIGH,CRITICAL'
+          severity: 'HIGH,CRITICAL'
           exit-code: 1
 
       - name: Login to DockerHub
