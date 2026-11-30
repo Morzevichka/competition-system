@@ -1,5 +1,9 @@
+ARG JAVA_VERSION=25
+ARG ALPINE_VERSION=3.24
+ARG MAVEN_VERSION=3.9.16
+
 # BUILDER
-FROM maven:3.9.16-amazoncorretto-25-alpine AS builder
+FROM maven:${MAVEN_VERSION}-amazoncorretto-${JAVA_VERSION}-alpine AS builder
 WORKDIR /app
 COPY pom.xml .
 COPY src ./src
@@ -7,8 +11,9 @@ RUN rm -rf /root/.m2 && mvn clean package -DskipTests
 
 
 # JRE
-FROM amazoncorretto:25-alpine3.24 AS corretto-jdk
+FROM amazoncorretto:${JAVA_VERSION}-alpine${ALPINE_VERSION} AS corretto-jdk
 RUN apk add --no-cache binutils
+
 WORKDIR /app
 COPY --from=builder /app/target/*.jar /app/app.jar
 
@@ -41,22 +46,25 @@ RUN jlink \
 
 
 # STAGE
-FROM alpine:3.24
+FROM alpine:${ALPINE_VERSION}
+
 ENV JAVA_HOME=/jre
 ENV PATH="${JAVA_HOME}/bin:${PATH}"
 
+RUN apk upgrade --no-cache
+
 COPY --from=corretto-jdk /customjre $JAVA_HOME
 
-ARG APPLICATION_USER=appuser
-RUN adduser -HD -u 1000 $APPLICATION_USER
+RUN addgroup -g 1000 java \
+    && adduser -HD -G java -u 1000 -s /sh/bin java
 
 WORKDIR /app
-COPY --from=builder /app/target/*.jar /app/app.jar
+COPY --from=builder /app/target/*.jar ./app.jar
 
-RUN chown -R $APPLICATION_USER /app \
+RUN chown -R 1000:1000 /app \
     && chmod 755 -R /app
 
-USER 1000
+USER java
 
 EXPOSE 8081
 

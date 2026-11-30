@@ -1,19 +1,31 @@
-FROM node:26.13.1-alpine3.24 AS build
+ARG NODE_VERSION=26.13.1
+ARG ALPINE_VERSION=3.24
+
+FROM node:${NODE_VERSION}-alpine${ALPINE_VERSION} AS build
 WORKDIR /app
-COPY package*.json .
+COPY package*.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM alpine:3.24 AS runtime
-RUN apk add --no-cache libstdc++ libatomic dump-init \
-    && addgroup -g 1000 appuser \
-    && adduser -D -H -u 1000 -G appuser appuser
+FROM alpine:${ALPINE_VERSION} AS runtime
+
+RUN apk upgrade --no-cache
+
+RUN apk add --no-cache libstdc++ libatomic \
+    && addgroup -g 1000 node \
+    && adduser -HD -u 1000 -G node -s /bin/sh node
+
+COPY --from=build /usr/local/bin/node /usr/local/bin/node
 
 WORKDIR /app
-COPY --from=build /usr/local/bin/node /usr/local/bin/node
-COPY --from=build --chown=1000:1000 /app/.output /app
 
-USER 1000
+COPY --from=build --chown=node:node /app/.output/ ./
+
+ENV NODE_OPTIONS="--no-global-search-paths"
+
+USER node
+
 EXPOSE 3000
-CMD ["node", "server/index.mjs"]
+
+CMD [ "/usr/local/bin/node", "server/index.mjs" ]
